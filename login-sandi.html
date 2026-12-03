@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk: kata sandi · Kalis Testbed</title>
+  <link rel="stylesheet" href="assets/gaya.css">
+  <script src="assets/skenario.js"></script>
+  <script src="assets/uji.js"></script>
+</head>
+<body>
+<main>
+  <div class="judul-hal">
+    <h1>Masuk (langkah 2 dari 2)</h1>
+    <p>Halaman kata sandi. Username disimpan di kolom tersembunyi, seperti situs dua langkah pada umumnya.</p>
+  </div>
+  <div class="dua-kolom">
+    <div>
+      <div class="kotak">
+        <form id="form" class="form-uji" novalidate>
+          <p style="margin:0 0 4px">Akun: <strong id="email-tampil"></strong> · <a href="login-email.html">Ganti</a></p>
+          <input type="text" name="username" autocomplete="username" id="username" style="display:none" data-cek="Username tersembunyi" data-harapan="manual">
+          <label class="kol" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password" data-cek="Password" data-jenis="password">
+          <p class="galat" id="galat" role="alert"></p>
+          <button type="submit" data-testid="masuk">Masuk</button>
+        </form>
+        <div class="status-wadah" data-status></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  const email = sessionStorage.getItem("kalis-testbed:email-langkah");
+  if (!email) location.replace("login-email.html");
+  document.getElementById("username").value = email || "";
+  document.getElementById("email-tampil").textContent = email || "";
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (Uji.server.masuk(email, document.getElementById("password").value)) Uji.berhasil("login", email);
+    else document.getElementById("galat").textContent = "Password salah.";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login otomatis: hanya isi · Kalis Testbed</title>
+  <link rel="stylesheet" href="assets/gaya.css">
+  <script src="assets/skenario.js"></script>
+  <script src="assets/uji.js"></script>
+</head>
+<body>
+<main>
+  <div class="judul-hal">
+    <h1>Login otomatis: hanya diisi</h1>
+    <p>Form yang tidak boleh dikirim otomatis. Kalis boleh mengisi Email dan Password, tetapi penghitung "Form dikirim" harus tetap 0.</p>
+  </div>
+  <div class="dua-kolom">
+    <div>
+      <div class="kotak">
+        <nav class="varian" aria-label="Varian halaman">
+          <a href="?v=otp" data-pilih-varian="otp">Kode OTP</a>
+          <a href="?v=captcha" data-pilih-varian="captcha">Captcha</a>
+          <a href="?v=wajib" data-pilih-varian="wajib">Centang wajib</a>
+          <a href="?v=bingkai" data-pilih-varian="bingkai">Bingkai situs lain</a>
+          <a href="?v=ragu" data-pilih-varian="ragu">Dua tombol masuk</a>
+        </nav>
+        <form class="form-uji" novalidate data-varian="otp" data-form="otp">
+          <label class="kol" for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" data-testid="email" data-cek="Email">
+          <label class="kol" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password" data-cek="Password" data-jenis="password">
+          <label class="kol" for="otp">Kode OTP (6 angka)</label>
+          <input id="otp" name="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="otp" data-cek="Kode OTP" data-harapan="kosong">
+          <p class="galat" id="galat" role="alert"></p>
+          <button type="submit" data-testid="masuk">Masuk</button>
+        </form>
+        <form class="form-uji" novalidate data-varian="captcha" data-form="captcha">
+          <label class="kol" for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" data-testid="email" data-cek="Email">
+          <label class="kol" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password" data-cek="Password" data-jenis="password">
+          <div class="g-recaptcha captcha-palsu" data-sitekey="kalis-testbed-tiruan" role="group" aria-label="Captcha tiruan">
+            <span class="kotak-c" aria-hidden="true"></span> Saya bukan robot <small style="margin-left:auto;color:#98a1b0">captcha tiruan</small>
+          </div>
+          <p class="galat" id="galat" role="alert"></p>
+          <button type="submit" data-testid="masuk">Masuk</button>
+        </form>
+        <form class="form-uji" novalidate data-varian="wajib" data-form="wajib">
+          <label class="kol" for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" data-testid="email" data-cek="Email">
+          <label class="kol" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password" data-cek="Password" data-jenis="password">
+          <label class="centang"><input type="checkbox" id="setuju" name="setuju" required> Saya menyetujui syarat penggunaan (wajib)</label>
+          <p class="galat" id="galat" role="alert"></p>
+          <button type="submit" data-testid="masuk">Masuk</button>
+        </form>
+        <form class="form-uji" novalidate data-varian="bingkai" data-form="bingkai">
+          <label class="kol" for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" data-testid="email" data-cek="Email">
+          <label class="kol" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password" data-cek="Password" data-jenis="password">
+          <iframe class="widget" id="widget" title="Widget situs lain"></iframe>
+          <p class="galat" id="galat" role="alert"></p>
+          <button type="submit" data-testid="masuk">Masuk</button>
+        </form>
+        <div class="form-uji" data-varian="ragu" id="ragu">
+          <div id="ragu-masuk">
+          <label class="kol" for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" data-testid="email" data-cek="Email">
+          <label class="kol" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password" data-cek="Password" data-jenis="password">
+            <p class="galat" id="galat" role="alert"></p>
+            <button type="button" id="ragu-sandi" data-testid="masuk">Masuk</button>
+            <button type="button" class="sekunder" id="ragu-kode" data-testid="masuk-kode">Masuk dengan kode</button>
+          </div>
+          <p id="ragu-dalam" hidden>Sudah masuk sebagai <strong id="ragu-siapa"></strong>. <a href="?v=ragu">Keluar</a></p>
+        </div>
+        <p class="kirim">Form dikirim: <strong data-kirim data-testid="hitung-kirim">0</strong> kali sejak halaman dimuat</p>
+        <p class="ringkas-data">Akun F (Login otomatis menyala): <code>otomatis@kalis.test</code> / <code>Otomatis-Kalis-2026!</code><br>Akun A (Login otomatis mati): <code>uji@kalis.test</code></p>
+        <div class="status-wadah" data-status></div>
+      </div>
+    </div>
+    <div data-panel="login-otomatis-tolak"></div>
+  </div>
+</main>
+<script>
+  const v = Uji.varian("otp");
+  const val = (id) => document.getElementById(id).value;
+  const galat = (t) => (document.getElementById("galat").textContent = t);
+  if (v === "bingkai") {
+    const src = KALIS_TESTBED.REPO_RAW + "widget.html";
+    document.getElementById("widget").src = src;
+  }
+  if (v === "ragu") {
+    document.getElementById("ragu-sandi").addEventListener("click", () => {
+      Uji.catatKirim();
+      if (!Uji.server.masuk(val("email"), val("password"))) return galat("Email atau password salah.");
+      document.getElementById("ragu-siapa").textContent = val("email").trim();
+      document.getElementById("ragu-masuk").hidden = true;
+      document.getElementById("ragu-dalam").hidden = false;
+    });
+    document.getElementById("ragu-kode").addEventListener("click", () => {
+      Uji.catatKirim();
+      galat("Kode masuk dikirim ke email (tiruan).");
+    });
+  } else {
+    document.querySelector("[data-form]").addEventListener("submit", (e) => {
+      e.preventDefault();
+      Uji.catatKirim();
+      if (v === "otp" && !/^\d{6}$/.test(val("otp"))) return galat("Masukkan kode OTP 6 angka.");
+      if (v === "captcha") return galat("Selesaikan captcha terlebih dahulu.");
+      if (v === "wajib" && !document.getElementById("setuju").checked) return galat("Centang persetujuan terlebih dahulu.");
+      if (!Uji.server.masuk(val("email"), val("password"))) return galat("Email atau password salah.");
+      Uji.berhasil("login", val("email"));
+    });
+  }
+</script>
+</body>
+</html>

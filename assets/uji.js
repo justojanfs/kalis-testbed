@@ -33,7 +33,7 @@
   // ---------- "Server" tiruan (hanya di browser ini) ----------
   function akunAwal() {
     const out = {};
-    for (const k of ["A", "B", "C", "D", "E"]) out[T.akun[k].email] = T.akun[k].password;
+    for (const k of ["A", "B", "C", "D", "E", "F"]) out[T.akun[k].email] = T.akun[k].password;
     return out;
   }
   const server = {
@@ -254,7 +254,27 @@
     localStorage.removeItem(KUNCI_HASIL);
   }
 
-  globalThis.Uji = { server, berhasil, kepala, panel, statusKolom, laporan, ringkas, hapusHasil, diUtama, el };
+  /** Penghitung pengiriman form di halaman ini (hanya di memori; muat ulang = 0). */
+  let kirim = 0;
+  function catatKirim() {
+    kirim++;
+    for (const e of document.querySelectorAll("[data-kirim]")) e.textContent = String(kirim);
+    return kirim;
+  }
+
+  /** Varian halaman lewat ?v=: buang blok [data-varian] lain dari DOM (bukan disembunyikan) dan tandai tautannya. */
+  function varian(bawaan) {
+    const v = new URLSearchParams(location.search).get("v") || bawaan;
+    const blok = Array.from(document.querySelectorAll("[data-varian]"));
+    const ada = blok.some((b) => b.dataset.varian === v) ? v : bawaan;
+    for (const b of blok) if (b.dataset.varian !== ada) b.remove();
+    for (const a of document.querySelectorAll("[data-pilih-varian]")) {
+      if (a.dataset.pilihVarian === ada) a.setAttribute("aria-current", "page");
+    }
+    return ada;
+  }
+
+  globalThis.Uji = { server, berhasil, kepala, panel, statusKolom, laporan, ringkas, hapusHasil, diUtama, el, catatKirim, varian };
 
   document.addEventListener("DOMContentLoaded", () => {
     if (window.top === window) kepala();

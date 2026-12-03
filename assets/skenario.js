@@ -17,6 +17,7 @@
     baru: { email: "baru@kalis.test", password: "Baru-Kalis-2026!", catatan: "Untuk form daftar" },
     polos: { email: "polos@kalis.test", password: "Polos-Kalis-2026!", catatan: "Untuk form daftar tanpa atribut" },
     E: { email: "riwayat@kalis.test", password: "Riwayat-1-2026!", catatan: "Khusus uji riwayat password" },
+    F: { email: "otomatis@kalis.test", password: "Otomatis-Kalis-2026!", catatan: "Khusus uji login otomatis (sakelar menyala)" },
   };
 
   const passwordGanti = { A: "Ganti-Kalis-2026!", B: "Ganti-Kedua-2026!", E: "Riwayat-2-2026!" };
@@ -31,7 +32,7 @@
     pin: "654321",
   };
 
-  const A = akun.A, B = akun.B, C = akun.C, D = akun.D, E = akun.E;
+  const A = akun.A, B = akun.B, C = akun.C, D = akun.D, E = akun.E, F = akun.F;
 
   /** Tiap langkah: apa yang dilakukan, dan hasil yang diharapkan menurut desain Kalis. */
   const skenario = [
@@ -50,6 +51,42 @@
         { teks: "Isi Akun A dengan password salah (mis. Salah-Sekali-1!), klik Masuk.", harapan: "Situs menolak dengan pesan galat. Kalis TIDAK menawarkan simpan atau perbarui (sejak v0.4.8 tawaran hanya muncul bila login tampak berhasil)." },
         { teks: "Bila tawaran tetap muncul, klik Batal. Bila tidak muncul, tandai Lewati.", harapan: "Jendela tertutup, item Akun A di Kalis tidak berubah." },
         { teks: "Kunci Kalis (menu tray atau tombol Kunci), lalu buka popup ekstensi di halaman ini.", harapan: "Popup meminta Master Password. Setelah dibuka, daftar login langsung tampil." },
+      ],
+    },
+    {
+      id: "login-otomatis",
+      kelompok: "Login otomatis",
+      judul: "Login otomatis: kapan form dikirim sendiri (v0.20.1)",
+      halaman: "login-otomatis.html",
+      tujuan: "Akun dengan sakelar Login otomatis menyala langsung masuk setelah dipilih dari ikon Kalis di kolom isian: form biasa, halaman tanpa tombol, SPA, dan login dua langkah. Jalur lain (popup, Ctrl+Shift+L, akun dengan sakelar mati) hanya mengisi.",
+      persiapan: `Kalis v0.20.1 atau lebih baru. Simpan Akun F (${F.email} / ${F.password}) dengan alamat https://justojanfs.github.io, lalu nyalakan sakelar "Login otomatis" di rincian akun itu. Akun A tetap tersimpan dengan sakelar mati.`,
+      langkah: [
+        { teks: "Klik ikon Kalis di dalam kolom Email, pilih Akun F.", harapan: `Email dan kata sandi terisi, lalu form terkirim sendiri dalam waktu singkat: halaman 'Masuk berhasil' untuk ${F.email}. Tidak ada tawaran simpan.` },
+        { teks: "Kembali ke halaman ini, klik ikon Kalis di kolom Email, pilih Akun A.", harapan: "Terisi, tetapi TIDAK terkirim (sakelar Akun A mati). Penghitung 'Form dikirim' tetap 0." },
+        { teks: "Muat ulang, isi Akun F lewat ikon Kalis di toolbar peramban (popup).", harapan: "Terisi, TIDAK terkirim: popup tidak pernah mengirim form." },
+        { teks: "Muat ulang, tekan Ctrl+Shift+L, pilih Akun F.", harapan: "Terisi, TIDAK terkirim." },
+        { teks: "Kunci Kalis. Klik ikon di kolom → Buka kunci → masukkan Kata Sandi Utama. Lalu klik ikon di kolom lagi dan pilih Akun F.", harapan: "Setelah brankas terbuka, memilih Akun F mengisi dan mengirim form seperti langkah 1." },
+        { teks: "Buka varian 'Tanpa tombol' (tautan di atas form), isi Akun F dari ikon di kolom.", harapan: "Kolom terisi lalu dikirim dengan tombol Enter (halaman tidak punya tombol Masuk): panel 'Sudah masuk' tampil, penghitung = 1." },
+        { teks: "Buka spa.html (tanpa elemen <form>), isi Akun F dari ikon di kolom.", harapan: `Terisi, lalu tombol Masuk ditekan sendiri: panel 'Sudah masuk sebagai ${F.email}' tampil.` },
+        { teks: "Buka dua-langkah.html. Di langkah 1, klik ikon di kolom Email, pilih Akun F.", harapan: "Email terisi, 'Lanjut' ditekan sendiri, lalu di langkah 2 kata sandi terisi dan form terkirim: 'Masuk berhasil'." },
+        { teks: "Buka login-email.html (dua langkah di dua halaman). Klik ikon di kolom Email, pilih Akun F.", harapan: "'Lanjut' ditekan, halaman pindah ke langkah kata sandi, lalu kata sandi terisi dan terkirim sendiri: 'Masuk berhasil'." },
+        { teks: "Di aplikasi, klik Ubah pada Akun F, matikan Login otomatis di formulir, Simpan. Isi Akun F dari ikon di halaman ini.", harapan: "Terisi, TIDAK terkirim. Setelah itu nyalakan lagi lewat Ubah → Simpan, dan pastikan sakelar di rincian akun menyala." },
+        { teks: "Ubah kata sandi Akun F di Kalis menjadi Salah-Otomatis-1!, lalu isi dari ikon di halaman ini.", harapan: "Form terkirim tepat SEKALI, situs menolak, penghitung = 1 (tidak ada pengiriman ulang), dan tidak ada tawaran simpan/perbarui. Pulihkan kata sandi benar lewat Riwayat → Kembalikan." },
+      ],
+    },
+    {
+      id: "login-otomatis-tolak",
+      kelompok: "Login otomatis",
+      judul: "Login otomatis: form yang hanya boleh diisi, tidak dikirim",
+      halaman: "login-otomatis-tolak.html",
+      tujuan: "Login otomatis hanya untuk form login murni. Di varian berikut Kalis boleh mengisi, tetapi tidak boleh menekan tombol kirim.",
+      persiapan: "Akun F dengan sakelar Login otomatis menyala (skenario sebelumnya). Pilih varian lewat tautan di atas form; muat ulang sebelum tiap langkah.",
+      langkah: [
+        { teks: "Varian 'Kode OTP': isi Akun F dari ikon di kolom Email.", harapan: "Email dan kata sandi terisi, kolom OTP kosong, form TIDAK terkirim (penghitung 0)." },
+        { teks: "Varian 'Captcha': isi Akun F dari ikon di kolom Email.", harapan: "Terisi, TIDAK terkirim." },
+        { teks: "Varian 'Centang wajib': isi Akun F dari ikon di kolom Email.", harapan: "Terisi, kotak 'Saya menyetujui…' tetap kosong, TIDAK terkirim." },
+        { teks: "Varian 'Bingkai situs lain': isi Akun F dari ikon di kolom Email.", harapan: "Terisi, TIDAK terkirim (form memuat bingkai dari raw.githack.com)." },
+        { teks: "Varian 'Dua tombol masuk': isi Akun F dari ikon di kolom Email.", harapan: "Terisi, TIDAK terkirim: ada 'Masuk' dan 'Masuk dengan kode', Kalis tidak menebak tombol mana." },
       ],
     },
     {

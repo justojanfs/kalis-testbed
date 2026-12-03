@@ -12,6 +12,9 @@ Situs statis murni, tanpa server dan tanpa build: GitHub Pages menyajikan berkas
 | Halaman | Yang diuji |
 |---|---|
 | `login.html` | Simpan login baru, isi lewat ikon/Ctrl+Shift+L, dua akun, password salah, popup saat terkunci |
+| `login-otomatis.html` | Login otomatis (v0.20.1): dikirim sendiri dari ikon di kolom (form, tanpa tombol/Enter, SPA, dua langkah); tidak dikirim dari popup, Ctrl+Shift+L, atau akun bersakelar mati; password salah dikirim sekali |
+| `login-otomatis-tolak.html` | Login otomatis: hanya diisi, tidak dikirim (OTP, captcha, centang wajib, bingkai situs lain, dua tombol masuk) |
+| `login-email.html` → `login-sandi.html` | Login dua langkah di dua halaman (untuk login otomatis) |
 | `dua-langkah.html` | Isi per langkah, tangkap login dua langkah (username di kolom tersembunyi) |
 | `spa.html` | Login tanpa `<form>`, lewat klik tombol dan tombol Enter |
 | `daftar.html` / `daftar-polos.html` | Form daftar tidak diisi; akun baru ditawarkan disimpan (dengan dan tanpa `autocomplete`) |
