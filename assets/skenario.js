@@ -50,6 +50,7 @@
         { teks: `Masuk manual dengan Akun B (${B.email} / ${B.password}), simpan. Kembali, buka popup Kalis.`, harapan: "Popup menampilkan dua login. Memilih Akun B mengisi email Akun B." },
         { teks: "Isi Akun A dengan password salah (mis. Salah-Sekali-1!), klik Masuk.", harapan: "Situs menolak dengan pesan galat. Kalis TIDAK menawarkan simpan atau perbarui (sejak v0.4.8 tawaran hanya muncul bila login tampak berhasil)." },
         { teks: "Bila tawaran tetap muncul, klik Batal. Bila tidak muncul, tandai Lewati.", harapan: "Jendela tertutup, item Akun A di Kalis tidak berubah." },
+        { teks: "Isi Akun A dengan password salah, klik Masuk. Ganti password dengan salah yang lain, klik Masuk lagi (pesan galat sama). Dalam 5 detik klik tautan 'Kalis Testbed' di kepala halaman.", harapan: "Tidak ada tawaran simpan (sejak v0.21.2; versi lama menawarkan karena pesan galatnya tidak berubah)." },
         { teks: "Kunci Kalis (menu tray atau tombol Kunci), lalu buka popup ekstensi di halaman ini.", harapan: "Popup meminta Master Password. Setelah dibuka, daftar login langsung tampil." },
       ],
     },
