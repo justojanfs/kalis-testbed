@@ -305,23 +305,34 @@
     const bin = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
     return String(bin % 10 ** digit).padStart(digit, "0");
   }
-  /** Benar bila kode cocok pada jendela waktu sekarang ± jendela langkah (bawaan 1 = toleransi 30 detik seperti server asli). */
-  async function periksaTotp(rahasia, kode, jendela, opsi) {
+  /**
+   * Selisih periode tempat kode cocok (−jendela … +jendela; 0 = periode sekarang, −1 = periode
+   * sebelumnya), atau null bila tidak cocok. Server sungguhan umumnya memakai jendela 1.
+   */
+  async function cocokTotp(rahasia, kode, jendela, opsi) {
     const j = jendela ?? 1;
     const digit = (opsi && opsi.digit) || 6;
     const periode = (opsi && opsi.periode) || 30;
     const bersih = String(kode || "").replace(/\s/g, "");
-    if (!new RegExp("^\\d{" + digit + "}$").test(bersih)) return false;
-    for (let d = -j; d <= j; d++) {
-      if ((await kodeTotp(rahasia, Date.now() + d * periode * 1000, opsi)) === bersih) return true;
+    if (!new RegExp("^\\d{" + digit + "}$").test(bersih)) return null;
+    const kini = Date.now();
+    // Periode sekarang dulu, lalu yang terdekat.
+    const urut = [0];
+    for (let d = 1; d <= j; d++) urut.push(-d, d);
+    for (const d of urut) {
+      if ((await kodeTotp(rahasia, kini + d * periode * 1000, opsi)) === bersih) return d;
     }
-    return false;
+    return null;
+  }
+  /** Benar bila kode cocok pada jendela waktu sekarang ± jendela langkah (bawaan 1 = toleransi satu periode seperti server asli). */
+  async function periksaTotp(rahasia, kode, jendela, opsi) {
+    return (await cocokTotp(rahasia, kode, jendela, opsi)) !== null;
   }
   function sisaDetik(periode) {
     const p = periode || 30;
     return p - (Math.floor(Date.now() / 1000) % p);
   }
-  const totp = { kode: kodeTotp, periksa: periksaTotp, sisaDetik };
+  const totp = { kode: kodeTotp, periksa: periksaTotp, cocok: cocokTotp, sisaDetik };
 
   globalThis.Uji = { server, berhasil, kepala, panel, statusKolom, laporan, ringkas, hapusHasil, diUtama, el, catatKirim, varian, totp };
 

@@ -60,6 +60,11 @@
             <label class="kol" for="otp-p">Kode</label>
             <input id="otp-p" name="verifikasi" type="text" data-testid="otp" data-cek="Kode (teks polos, tanpa petunjuk angka)" data-jenis="kode" data-harapan="bukan-kalis">
           </div>
+          <label class="info" style="display:flex;gap:8px;align-items:center;margin:6px 0">
+            <input type="checkbox" id="ketat" data-testid="ketat" style="width:auto">
+            Mode ketat: hanya terima kode periode sekarang (tanpa toleransi)
+          </label>
+          <p class="info" id="masa" data-testid="masa" aria-live="polite" style="margin:4px 0"></p>
           <p class="galat" id="galat" role="alert" data-testid="galat"></p>
           <button type="submit" data-testid="verifikasi">Verifikasi</button>
         </form>
@@ -80,13 +85,53 @@
   kotak.forEach((el, i) => {
     el.addEventListener("input", () => { if (el.value && kotak[i + 1]) kotak[i + 1].focus(); });
   });
+  const opsi = { digit: k.digit, periode: k.periode, algoritma: k.algoritma };
+  const P = (k.periode || 30) * 1000;
+  const ketat = document.getElementById("ketat");
+  const masa = document.getElementById("masa");
+  const isian = () => (kotak.length ? kotak.map((x) => x.value).join("") : document.querySelector("[data-testid=otp]").value);
+  const jam = (ms) => new Date(ms).toLocaleTimeString("id-ID", { hour12: false });
+
+  // Masa berlaku kode yang sedang terisi: dihitung dari periode tempat kode itu cocok.
+  // Toleransi (bawaan): diterima sampai akhir periode BERIKUTNYA, seperti server sungguhan.
+  let periodeKode = null; // nomor periode kode di kolom, atau null
+  let diisiPada = 0;
+  async function catatIsian() {
+    const d = await Uji.totp.cocok(k.rahasia, isian(), 1, opsi);
+    periodeKode = d === null ? null : Math.floor(Date.now() / P) + d;
+    diisiPada = Date.now();
+    tampilMasa();
+  }
+  function tampilMasa() {
+    if (periodeKode === null) { masa.textContent = ""; return; }
+    const kini = Date.now();
+    const akhirKetat = (periodeKode + 1) * P;
+    const akhirToleransi = (periodeKode + 2) * P;
+    const akhir = ketat.checked ? akhirKetat : akhirToleransi;
+    const sisa = Math.ceil((akhir - kini) / 1000);
+    masa.textContent =
+      `Kode diisi ${jam(diisiPada)} (${Math.round((kini - diisiPada) / 1000)} dtk lalu). ` +
+      `Mode ketat: ditolak mulai ${jam(akhirKetat)}. Dengan toleransi: ditolak mulai ${jam(akhirToleransi)}. ` +
+      (sisa > 0 ? `Mode sekarang: masih diterima ${sisa} dtk lagi.` : "Mode sekarang: harus ditolak.");
+  }
+  form.addEventListener("input", () => void catatIsian());
+  ketat.addEventListener("change", tampilMasa);
+  setInterval(tampilMasa, 1000);
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const galat = document.getElementById("galat");
-    const kode = kotak.length ? kotak.map((x) => x.value).join("") : document.querySelector("[data-testid=otp]").value;
-    const ok = await Uji.totp.periksa(k.rahasia, kode, 1, { digit: k.digit, periode: k.periode, algoritma: k.algoritma });
+    const d = await Uji.totp.cocok(k.rahasia, isian(), ketat.checked ? 0 : 1, opsi);
     Uji.catatKirim?.();
-    if (!ok) { galat.textContent = "Kode salah atau kedaluwarsa."; return; }
+    if (d === null) { galat.textContent = "Kode salah atau kedaluwarsa."; return; }
+    if (d !== 0) {
+      // Diterima karena toleransi. Tampilkan dulu supaya penguji tahu kenapa kode lama lolos.
+      galat.textContent = d < 0
+        ? "Diterima dengan toleransi: ini kode periode SEBELUMNYA (server sungguhan juga menerimanya). Centang Mode ketat untuk menguji kedaluwarsa."
+        : "Diterima dengan toleransi: ini kode periode BERIKUTNYA (jam perangkat maju?).";
+      setTimeout(() => Uji.berhasil("dua-langkah-kode", k.akun), 2500);
+      return;
+    }
     galat.textContent = "";
     Uji.berhasil("dua-langkah-kode", k.akun);
   });
