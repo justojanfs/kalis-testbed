@@ -464,9 +464,9 @@
       langkah: [
         { teks: "Varian 'Daftar (2 kolom)': popup → Generator → 'Isi di halaman'.", harapan: "Kedua kolom terisi sama; email tetap kosong. Tombol 'Terisi ✓ Simpan juga kata sandi ini di Kalis setelah akun dibuat.'" },
         { teks: "Varian 'Satu kolom'.", harapan: "Satu kolom terisi." },
-        { teks: "Varian 'Ganti password (3 kolom)'. Klik kolom 'Password baru' dulu, lalu popup → Generator → 'Isi di halaman'.", harapan: "'Password saat ini' tetap kosong; 'Password baru' dan 'Ulangi password baru' terisi sama. (Diduga gagal: lihat catatan persiapan.)" },
+        { teks: "Varian 'Ganti password (3 kolom)'. Klik kolom 'Password baru' dulu, lalu popup → Generator → 'Isi di halaman'.", harapan: "'Password saat ini' tetap kosong; 'Password baru' dan 'Ulangi password baru' terisi sama. Diperbaiki di v0.21.1." },
         { teks: "Varian 'Dua form': klik kolom di form 'Daftar', lalu isi.", harapan: "Hanya dua kolom di form Daftar yang terisi; form 'Masuk' kosong." },
-        { teks: "Varian 'Dua form' tanpa mengklik kolom apa pun, lalu isi.", harapan: "Catat apa yang terisi. Bila form 'Masuk' yang terisi: kolom password terlihat pertama dipakai (sesuai dokumentasi), tetapi mungkin tidak diinginkan." },
+        { teks: "Varian 'Dua form' tanpa mengklik kolom apa pun, lalu isi.", harapan: "Sejak v0.21.1: form 'Daftar' yang terisi (dua kolom sama); form 'Masuk' tetap kosong. Bila form 'Masuk' terisi, periksa versi ekstensi (harus 0.21.1)." },
         { teks: "Varian 'Ada yang tersembunyi'.", harapan: "Dua kolom terlihat terisi; kolom tersembunyi dan PIN teks tidak disentuh." },
         { teks: "Varian 'Tanpa kolom password'.", harapan: "Tidak ada yang terisi dan popup memberi tahu 'Tidak ada kolom kata sandi yang terlihat di halaman ini.'" },
         { teks: "Buka halaman dengan kolom di iframe situs lain (iframe-lintas.html), klik Isi di halaman.", harapan: "Kolom di dalam iframe tidak terisi (hanya bingkai utama)." },
