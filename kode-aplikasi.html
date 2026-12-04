@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kode di aplikasi · Kalis Testbed</title>
+  <link rel="stylesheet" href="assets/gaya.css">
+  <script src="assets/skenario.js"></script>
+  <script src="assets/uji.js"></script>
+</head>
+<body>
+<main>
+  <div class="judul-hal">
+    <h1>Kode autentikator di aplikasi Kalis</h1>
+    <p>Skenario sisi aplikasi desktop dan brankas (v0.21.0). Kunci uji ada di halaman <a href="autentikator.html">Kunci autentikator</a>.</p>
+  </div>
+  <div class="dua-kolom">
+    <div class="kotak">
+      <h2>Bahan</h2>
+      <ul>
+        <li>Kunci "Uji Kalis Kode": <code id="k-utama"></code></li>
+        <li>Pembanding kode: <a href="autentikator.html">autentikator.html</a> (kolom "Kode referensi")</li>
+      </ul>
+      <p class="info">Berkas ekspor dan cadangan yang dibuat di sini berisi data uji. Hapus setelah selesai.</p>
+    </div>
+    <div><div data-panel="totp-aplikasi"></div><div data-panel="totp-terkunci"></div></div>
+  </div>
+</main>
+<script>document.getElementById("k-utama").textContent = KALIS_TESTBED.totp.utama.rahasia;</script>
+</body>
+</html>

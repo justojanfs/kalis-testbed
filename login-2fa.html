@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifikasi dua langkah · Kalis Testbed</title>
+  <link rel="stylesheet" href="assets/gaya.css">
+  <script src="assets/skenario.js"></script>
+  <script src="assets/uji.js"></script>
+  <style>
+    .kotak-digit { display: flex; gap: 8px; margin: 8px 0 14px; }
+    .kotak-digit input { width: 44px !important; text-align: center; font-size: 20px; padding: 8px 0 !important; }
+    .varian-tautan { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: 13px; }
+    .varian-tautan a[aria-current=page] { font-weight: 700; text-decoration: none; color: inherit; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="judul-hal">
+    <h1>Verifikasi dua langkah</h1>
+    <p>Halaman kode sekali pakai setelah password. Ada beberapa bentuk kolom kode (pilih lewat tautan di bawah). Kode diperiksa sungguhan terhadap kunci dummy.</p>
+  </div>
+  <div class="dua-kolom">
+    <div>
+      <div class="kotak">
+        <p class="varian-tautan" data-testid="varian">
+          <a href="?v=satu-kolom" data-pilih-varian="satu-kolom">Satu kolom (one-time-code)</a>
+          <a href="?v=nama-kode" data-pilih-varian="nama-kode">Kolom angka bernama kode</a>
+          <a href="?v=enam-kotak" data-pilih-varian="enam-kotak">Enam kotak</a>
+          <a href="?v=delapan" data-pilih-varian="delapan">8 digit (SHA256, 60 dtk)</a>
+          <a href="?v=polos" data-pilih-varian="polos">Kolom teks polos</a>
+        </p>
+        <p class="info" style="margin-top:0" id="kunci-info"></p>
+
+        <form id="form" class="form-uji" novalidate>
+          <div data-varian="satu-kolom">
+            <label class="kol" for="otp1">Kode verifikasi</label>
+            <input id="otp1" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-testid="otp" data-cek="Kode verifikasi" data-jenis="kode">
+          </div>
+          <div data-varian="nama-kode">
+            <label class="kol" for="otp2">Kode dari aplikasi autentikator</label>
+            <input id="otp2" name="kode" type="text" inputmode="numeric" autocomplete="off" maxlength="6" data-testid="otp" data-cek="Kode dari aplikasi autentikator" data-jenis="kode">
+          </div>
+          <div data-varian="enam-kotak">
+            <span class="kol">Masukkan 6 digit</span>
+            <div class="kotak-digit" data-testid="kotak-digit">
+              <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1" name="d1" data-testid="d1" data-cek="Digit 1" data-jenis="kode">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" name="d2" data-testid="d2" data-cek="Digit 2" data-jenis="kode">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" name="d3" data-testid="d3" data-cek="Digit 3" data-jenis="kode">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" name="d4" data-testid="d4" data-cek="Digit 4" data-jenis="kode">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" name="d5" data-testid="d5" data-cek="Digit 5" data-jenis="kode">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" name="d6" data-testid="d6" data-cek="Digit 6" data-jenis="kode">
+            </div>
+          </div>
+          <div data-varian="delapan">
+            <label class="kol" for="otp8">Kode 8 digit</label>
+            <input id="otp8" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" data-testid="otp" data-cek="Kode 8 digit" data-jenis="kode">
+          </div>
+          <div data-varian="polos">
+            <label class="kol" for="otp-p">Kode</label>
+            <input id="otp-p" name="verifikasi" type="text" data-testid="otp" data-cek="Kode (teks polos, tanpa petunjuk angka)" data-jenis="kode" data-harapan="bukan-kalis">
+          </div>
+          <p class="galat" id="galat" role="alert" data-testid="galat"></p>
+          <button type="submit" data-testid="verifikasi">Verifikasi</button>
+        </form>
+        <div class="status-wadah" data-status></div>
+      </div>
+    </div>
+    <div><div data-panel="totp-isi"></div><div data-panel="totp-kotak"></div><div data-panel="totp-situs-lain"></div></div>
+  </div>
+</main>
+<script>
+  const T = KALIS_TESTBED;
+  const v = Uji.varian("satu-kolom");
+  // Di situs utama dipakai kunci "utama"; di salinan raw.githack.com dipakai kunci "lain".
+  const k = v === "delapan" ? T.totp.delapan : Uji.diUtama ? T.totp.utama : T.totp.lain;
+  document.getElementById("kunci-info").textContent = `Kunci yang diperiksa: ${k.judul} (${k.digit || 6} digit).`;
+  const form = document.getElementById("form");
+  const kotak = Array.from(document.querySelectorAll(".kotak-digit input"));
+  kotak.forEach((el, i) => {
+    el.addEventListener("input", () => { if (el.value && kotak[i + 1]) kotak[i + 1].focus(); });
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const galat = document.getElementById("galat");
+    const kode = kotak.length ? kotak.map((x) => x.value).join("") : document.querySelector("[data-testid=otp]").value;
+    const ok = await Uji.totp.periksa(k.rahasia, kode, 1, { digit: k.digit, periode: k.periode, algoritma: k.algoritma });
+    Uji.catatKirim?.();
+    if (!ok) { galat.textContent = "Kode salah atau kedaluwarsa."; return; }
+    galat.textContent = "";
+    Uji.berhasil("dua-langkah-kode", k.akun);
+  });
+</script>
+</body>
+</html>

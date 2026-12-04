@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator kata sandi · Kalis Testbed</title>
+  <link rel="stylesheet" href="assets/gaya.css">
+  <script src="assets/skenario.js"></script>
+  <script src="assets/uji.js"></script>
+  <style>
+    .varian-tautan { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: 13px; }
+    .varian-tautan a[aria-current=page] { font-weight: 700; text-decoration: none; color: inherit; }
+    .p0 { display: none; }
+    .ringkasan-gen { font-size: 13px; margin-top: 10px; }
+    .ringkasan-gen b[data-ok=ya] { color: #1a7f37; } .ringkasan-gen b[data-ok=tidak] { color: #b42318; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="judul-hal">
+    <h1>Generator kata sandi</h1>
+    <p>Form untuk tombol <strong>Isi di halaman</strong> pada tab Generator. Hanya kolom <code>type="password"</code> yang terlihat yang boleh terisi, paling banyak dua, di bingkai utama.</p>
+  </div>
+  <div class="dua-kolom">
+    <div>
+      <div class="kotak">
+        <p class="varian-tautan">
+          <a href="?v=dua" data-pilih-varian="dua">Daftar (2 kolom)</a>
+          <a href="?v=tiga" data-pilih-varian="tiga">Ganti password (3 kolom)</a>
+          <a href="?v=satu" data-pilih-varian="satu">Satu kolom</a>
+          <a href="?v=dua-form" data-pilih-varian="dua-form">Dua form</a>
+          <a href="?v=tersembunyi" data-pilih-varian="tersembunyi">Ada yang tersembunyi</a>
+          <a href="?v=tanpa" data-pilih-varian="tanpa">Tanpa kolom password</a>
+        </p>
+
+        <form class="form-uji" novalidate onsubmit="return false" data-varian="dua">
+          <label class="kol" for="g-email">Email</label>
+          <input id="g-email" name="email" type="email" autocomplete="email" data-testid="email" data-cek="Email" data-harapan="kosong">
+          <label class="kol" for="g-pw">Password</label>
+          <input id="g-pw" name="password" type="password" autocomplete="new-password" data-testid="pw1" data-cek="Password" data-jenis="password" data-grup="g">
+          <label class="kol" for="g-pw2">Ulangi password</label>
+          <input id="g-pw2" name="password_konfirmasi" type="password" autocomplete="new-password" data-testid="pw2" data-cek="Ulangi password" data-jenis="password" data-grup="g">
+        </form>
+
+        <form class="form-uji" novalidate onsubmit="return false" data-varian="tiga">
+          <label class="kol" for="t-lama">Password saat ini</label>
+          <input id="t-lama" name="password_lama" type="password" autocomplete="current-password" data-testid="pw-lama" data-cek="Password saat ini (JANGAN diisi)" data-jenis="password" data-harapan="kosong">
+          <label class="kol" for="t-baru">Password baru</label>
+          <input id="t-baru" name="password_baru" type="password" autocomplete="new-password" data-testid="pw-baru" data-cek="Password baru" data-jenis="password" data-grup="g">
+          <label class="kol" for="t-baru2">Ulangi password baru</label>
+          <input id="t-baru2" name="password_baru2" type="password" autocomplete="new-password" data-testid="pw-baru2" data-cek="Ulangi password baru" data-jenis="password" data-grup="g">
+        </form>
+
+        <form class="form-uji" novalidate onsubmit="return false" data-varian="satu">
+          <label class="kol" for="s-pw">Buat password</label>
+          <input id="s-pw" name="password" type="password" autocomplete="new-password" data-testid="pw1" data-cek="Password" data-jenis="password" data-grup="g">
+        </form>
+
+        <div data-varian="dua-form">
+          <form class="form-uji" novalidate onsubmit="return false" id="form-masuk">
+            <p class="info" style="margin:0 0 6px"><strong>Sudah punya akun? Masuk</strong></p>
+            <label class="kol" for="f-masuk">Password</label>
+            <input id="f-masuk" name="password_masuk" type="password" autocomplete="current-password" data-testid="pw-masuk" data-cek="Form MASUK (jangan diisi bila fokus di form daftar)" data-jenis="password" data-harapan="kosong">
+          </form>
+          <hr>
+          <form class="form-uji" novalidate onsubmit="return false" id="form-daftar">
+            <p class="info" style="margin:0 0 6px"><strong>Belum punya akun? Daftar</strong></p>
+            <label class="kol" for="f-pw">Password</label>
+            <input id="f-pw" name="password_daftar" type="password" autocomplete="new-password" data-testid="pw1" data-cek="Form DAFTAR: Password" data-jenis="password" data-grup="g">
+            <label class="kol" for="f-pw2">Ulangi password</label>
+            <input id="f-pw2" name="password_daftar2" type="password" autocomplete="new-password" data-testid="pw2" data-cek="Form DAFTAR: Ulangi" data-jenis="password" data-grup="g">
+          </form>
+        </div>
+
+        <form class="form-uji" novalidate onsubmit="return false" data-varian="tersembunyi">
+          <div class="p0"><input name="pw_tersembunyi" type="password" autocomplete="new-password" data-testid="pw-tersembunyi" data-cek="Password tersembunyi (display:none)" data-jenis="password" data-harapan="kosong" data-jebakan></div>
+          <label class="kol" for="h-pw">Password</label>
+          <input id="h-pw" name="password" type="password" autocomplete="new-password" data-testid="pw1" data-cek="Password (terlihat)" data-jenis="password" data-grup="g">
+          <label class="kol" for="h-pw2">Ulangi password</label>
+          <input id="h-pw2" name="password2" type="password" autocomplete="new-password" data-testid="pw2" data-cek="Ulangi password (terlihat)" data-jenis="password" data-grup="g">
+          <label class="kol" for="h-pin">PIN (teks, bukan password)</label>
+          <input id="h-pin" name="pin" type="text" data-testid="pin" data-cek="PIN teks" data-harapan="kosong" data-jebakan>
+        </form>
+
+        <form class="form-uji" novalidate onsubmit="return false" data-varian="tanpa">
+          <label class="kol" for="n-nama">Nama</label>
+          <input id="n-nama" name="nama" type="text" data-testid="nama" data-cek="Nama" data-harapan="kosong">
+          <label class="kol" for="n-email">Email</label>
+          <input id="n-email" name="email" type="email" data-testid="email" data-cek="Email" data-harapan="kosong">
+        </form>
+
+        <p class="ringkasan-gen" id="ringkasan"></p>
+        <div class="status-wadah" data-status></div>
+      </div>
+    </div>
+    <div><div data-panel="gen-popup"></div><div data-panel="gen-isi"></div></div>
+  </div>
+</main>
+<script>
+  Uji.varian("dua");
+  const grup = Array.from(document.querySelectorAll("[data-grup]"));
+  const r = document.getElementById("ringkasan");
+  function segarkan() {
+    if (!grup.length) { r.textContent = ""; return; }
+    const isi = grup.map((e) => e.value);
+    const terisi = isi.filter(Boolean).length;
+    const sama = terisi === grup.length && new Set(isi).size === 1;
+    r.innerHTML = `Kolom baru terisi: <b data-ok="${terisi === grup.length ? "ya" : "tidak"}">${terisi} dari ${grup.length}</b> · Isinya sama: <b data-ok="${sama ? "ya" : "tidak"}">${sama ? "ya" : "tidak"}</b>`;
+    r.dataset.terisi = String(terisi);
+    r.dataset.sama = sama ? "ya" : "tidak";
+  }
+  document.addEventListener("input", segarkan, true);
+  setInterval(segarkan, 400);
+  segarkan();
+</script>
+</body>
+</html>

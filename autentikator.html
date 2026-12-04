@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kunci autentikator · Kalis Testbed</title>
+  <link rel="stylesheet" href="assets/gaya.css">
+  <script src="assets/skenario.js"></script>
+  <script src="assets/uji.js"></script>
+</head>
+<body>
+<main>
+  <div class="judul-hal">
+    <h1>Kunci autentikator</h1>
+    <p>Tiga kunci TOTP dummy untuk ditambahkan ke Kalis. Kolom "Kode referensi" dihitung halaman ini sendiri, sebagai pembanding kode yang tampil di popup dan aplikasi Kalis.</p>
+  </div>
+  <div class="peringatan"><strong>Kunci ini publik.</strong> Hanya untuk uji. Jangan pernah menambahkan kunci autentikator asli ke Kalis lewat halaman ini.</div>
+
+  <div class="dua-kolom">
+    <div id="kunci-daftar"></div>
+    <div><div data-panel="totp-tambah"></div><div data-panel="totp-otpauth"></div><div data-panel="totp-akurasi"></div></div>
+  </div>
+
+  <div class="kotak">
+    <h2>Periksa kode dari Kalis</h2>
+    <p class="info" style="margin-top:0">Tempel kode yang disalin dari Kalis. Halaman memeriksanya dengan toleransi ±1 langkah, seperti server sungguhan.</p>
+    <form id="form-periksa" class="form-uji" novalidate>
+      <label class="kol" for="kunci-pilih">Kunci</label>
+      <select id="kunci-pilih" data-testid="kunci-pilih"></select>
+      <label class="kol" for="kode-periksa">Kode</label>
+      <input id="kode-periksa" name="kode_periksa" type="text" inputmode="numeric" autocomplete="off" data-testid="kode-periksa" data-cek="Kode yang diperiksa" data-harapan="manual">
+      <button type="submit" data-testid="periksa">Periksa kode</button>
+    </form>
+    <p class="galat" id="hasil" role="status" data-testid="hasil-periksa" style="color:inherit"></p>
+  </div>
+</main>
+<script>
+  const T = KALIS_TESTBED;
+  const urutan = ["utama", "lain", "delapan"];
+  const wadah = document.getElementById("kunci-daftar");
+  const pilih = document.getElementById("kunci-pilih");
+  const refEls = {};
+
+  for (const id of urutan) {
+    const k = T.totp[id];
+    const kotak = document.createElement("div");
+    kotak.className = "kotak";
+    kotak.innerHTML = `<h2></h2><p class="info" style="margin-top:0"></p><table class="tabel-data"><tbody></tbody></table>`;
+    kotak.querySelector("h2").textContent = k.judul;
+    kotak.querySelector("p").textContent = k.catatan;
+    const tb = kotak.querySelector("tbody");
+    const baris = [
+      ["Judul", k.judul], ["Akun", k.akun], ["Alamat situs", k.situs], ["Kunci rahasia", k.rahasia],
+    ];
+    for (const [a, b] of baris) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th"); th.textContent = a;
+      const td = document.createElement("td"); td.textContent = b; td.dataset.testid = `${id}-${a.toLowerCase().replace(/ /g, "-")}`;
+      tr.append(th, td); tb.append(tr);
+    }
+    const trU = document.createElement("tr");
+    const thU = document.createElement("th"); thU.textContent = "Tautan";
+    const tdU = document.createElement("td");
+    const a = document.createElement("a");
+    a.href = "#"; a.textContent = "Salin tautan otpauth://"; a.dataset.testid = `${id}-uri`;
+    a.addEventListener("click", async (e) => {
+      e.preventDefault();
+      try { await navigator.clipboard.writeText(k.uri); a.textContent = "Tersalin ✓"; } catch { a.textContent = k.uri; }
+    });
+    tdU.append(a); trU.append(thU, tdU); tb.append(trU);
+    const trR = document.createElement("tr");
+    const thR = document.createElement("th"); thR.textContent = "Kode referensi";
+    const tdR = document.createElement("td"); tdR.dataset.testid = `${id}-referensi`; tdR.style.cssText = "font:600 20px ui-monospace,monospace;letter-spacing:.08em";
+    trR.append(thR, tdR); tb.append(trR);
+    refEls[id] = tdR;
+    wadah.append(kotak);
+    pilih.append(new Option(`${k.judul} (${k.digit || 6} digit)`, id));
+  }
+
+  async function segarkan() {
+    for (const id of urutan) {
+      const k = T.totp[id];
+      const kode = await Uji.totp.kode(k.rahasia, Date.now(), { digit: k.digit, periode: k.periode, algoritma: k.algoritma });
+      const sisa = Uji.totp.sisaDetik(k.periode);
+      const g = kode.length === 8 ? kode.slice(0, 4) + " " + kode.slice(4) : kode.slice(0, 3) + " " + kode.slice(3);
+      refEls[id].textContent = `${g}  · ${sisa} dtk`;
+      refEls[id].dataset.kode = kode;
+    }
+  }
+  segarkan();
+  setInterval(segarkan, 500);
+
+  document.getElementById("form-periksa").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const k = T.totp[pilih.value];
+    const v = document.getElementById("kode-periksa").value;
+    const ok = await Uji.totp.periksa(k.rahasia, v, 1, { digit: k.digit, periode: k.periode, algoritma: k.algoritma });
+    const h = document.getElementById("hasil");
+    h.textContent = ok ? "✓ Kode benar." : "✗ Kode salah atau sudah kedaluwarsa.";
+    h.dataset.hasil = ok ? "benar" : "salah";
+  });
+</script>
+</body>
+</html>

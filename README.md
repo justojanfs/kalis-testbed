@@ -27,6 +27,11 @@ Situs statis murni, tanpa server dan tanpa build: GitHub Pages menyajikan berkas
 | `situs-lain.html` | Login tidak ditawarkan di domain lain; "Jangan tawarkan" / "Aktifkan lagi" |
 | `kunci.html` | Kunci seketika (v0.8.0): tutup jendela ke tray, Win+L, sleep |
 | `aplikasi.html` | Checklist tray, satu salinan, jeda password salah, kunci otomatis |
+| `autentikator.html` | Autentikator (v0.21.0): tiga kunci TOTP dummy (6 digit/30 dtk, situs lain, 8 digit SHA256/60 dtk), tautan `otpauth://`, kode referensi hidup, pemeriksa kode; skenario tambah, tautan, akurasi |
+| `login-2fa.html` | Halaman verifikasi dua langkah sungguhan (kode diperiksa RFC 6238): satu kolom, nama `kode`, enam kotak, 8 digit, teks polos; salinannya di raw.githack.com untuk uji kode situs lain |
+| `kode-jebakan.html` | Kolom yang tidak boleh diisi kode: CVV, promo, kode pos, telepon, referral, token, password, read-only, nonaktif, tersembunyi |
+| `kode-aplikasi.html` | Kode di aplikasi desktop (tambah, ubah, hapus, ekspor CSV, cadangan) dan saat Kalis terkunci |
+| `generator.html` | Generator di popup (opsi, panjang, kekuatan) dan 'Isi di halaman': 2 kolom, 3 kolom (ganti password), satu kolom, dua form, tersembunyi, tanpa kolom |
 
 Domain kedua untuk uji lintas situs adalah `raw.githack.com`, yang menyajikan berkas repo ini dari domain lain
 (`https://raw.githack.com/justojanfs/kalis-testbed/main/...`). Repo harus publik agar ini berjalan.
@@ -35,10 +40,13 @@ Domain kedua untuk uji lintas situs adalah `raw.githack.com`, yang menyajikan be
 
 - `assets/skenario.js` adalah sumber tunggal data uji dan skenario (langkah + hasil yang diharapkan),
   diekspos sebagai `globalThis.KALIS_TESTBED`.
-- `assets/uji.js`: "server" tiruan di `localStorage`, panel checklist, tabel status kolom, laporan.
+- `assets/uji.js`: "server" tiruan di `localStorage`, panel checklist, tabel status kolom, laporan, dan `Uji.totp` (RFC 6238: SHA1/256/512, 6–8 digit, periode bebas) untuk memeriksa kode dari Kalis.
 - Hasil uji tersimpan di `localStorage` browser yang dipakai. Beranda punya tombol **Salin laporan** (Markdown).
 - Panel checklist sengaja memakai radio, bukan `<button>`: content script Kalis menangkap login saat tombol diklik,
   jadi tombol di panel akan memicu tawaran simpan palsu.
+
+Catatan TOTP: pemeriksaan kode memakai WebCrypto, jadi butuh https atau localhost (GitHub Pages dan `python3 -m http.server` cukup).
+Kunci TOTP di `KALIS_TESTBED.totp` publik dan dummy; jangan ganti dengan kunci asli.
 
 ## Untuk uji otomatis nanti
 

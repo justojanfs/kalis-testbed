@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jebakan kolom kode · Kalis Testbed</title>
+  <link rel="stylesheet" href="assets/gaya.css">
+  <script src="assets/skenario.js"></script>
+  <script src="assets/uji.js"></script>
+  <style>
+    .p0 { display: none; } .pv { visibility: hidden; } .po { opacity: 0; }
+    .luar { position: absolute; left: -9999px; }
+    .varian-tautan { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: 13px; }
+    .varian-tautan a[aria-current=page] { font-weight: 700; text-decoration: none; color: inherit; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="judul-hal">
+    <h1>Jebakan kolom kode</h1>
+    <p>Kolom yang <strong>tidak boleh</strong> diisi tombol "Isi kode di halaman ini". Varian "semua jebakan" tidak punya kolom kode sungguhan; varian "dengan kontrol" menaruh satu kolom benar di bawah semua jebakan.</p>
+  </div>
+  <div class="dua-kolom">
+    <div>
+      <div class="kotak">
+        <p class="varian-tautan">
+          <a href="?v=semua" data-pilih-varian="semua">Semua jebakan</a>
+          <a href="?v=kontrol" data-pilih-varian="kontrol">Jebakan + satu kolom benar</a>
+        </p>
+        <form id="form" class="form-uji" novalidate onsubmit="return false">
+          <label class="kol" for="cvv">CVV kartu</label>
+          <input id="cvv" name="cvv" type="text" inputmode="numeric" maxlength="3" data-testid="cvv" data-cek="CVV" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="promo">Kode promo</label>
+          <input id="promo" name="kode_promo" type="text" inputmode="numeric" maxlength="6" data-testid="promo" data-cek="Kode promo (6 digit)" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="pos">Kode pos</label>
+          <input id="pos" name="kodepos" type="text" inputmode="numeric" maxlength="5" data-testid="kodepos" data-cek="Kode pos (5 digit)" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="telp">Nomor telepon</label>
+          <input id="telp" name="telepon_kode" type="tel" maxlength="8" data-testid="telepon" data-cek="Telepon" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="ref">Kode referral (teks)</label>
+          <input id="ref" name="kode_referral" type="text" maxlength="8" data-testid="referral" data-cek="Kode referral (bukan angka)" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="tok">Token API</label>
+          <input id="tok" name="token" type="text" inputmode="numeric" maxlength="40" data-testid="token" data-cek="Token (maxlength 40)" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="pwotp">OTP bertipe password</label>
+          <input id="pwotp" name="otp" type="password" autocomplete="off" maxlength="6" data-testid="otp-password" data-cek="OTP type=password" data-jenis="password" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="ro">OTP read-only</label>
+          <input id="ro" name="otp_ro" type="text" inputmode="numeric" maxlength="6" readonly data-testid="otp-readonly" data-cek="OTP read-only" data-harapan="kosong" data-jebakan>
+          <label class="kol" for="dis">OTP nonaktif</label>
+          <input id="dis" name="otp_dis" type="text" inputmode="numeric" maxlength="6" disabled data-testid="otp-disabled" data-cek="OTP disabled" data-harapan="kosong" data-jebakan>
+          <div class="p0"><input name="otp_display" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="otp-display" data-cek="OTP display:none" data-harapan="kosong" data-jebakan></div>
+          <div class="pv"><input name="otp_visibility" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="otp-visibility" data-cek="OTP visibility:hidden" data-harapan="kosong" data-jebakan></div>
+          <div class="po"><input name="otp_opacity" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="otp-opacity" data-cek="OTP opacity:0" data-harapan="kosong" data-jebakan></div>
+          <input class="luar" name="otp_luar" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" tabindex="-1" aria-hidden="true" data-testid="otp-luar" data-cek="OTP di luar layar" data-harapan="kosong" data-jebakan>
+
+          <div data-varian="kontrol">
+            <hr>
+            <label class="kol" for="benar">Kode verifikasi (kolom yang benar)</label>
+            <input id="benar" name="otp_benar" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-testid="otp-benar" data-cek="Kolom benar (di bawah semua jebakan)" data-harapan="isi">
+          </div>
+        </form>
+        <div class="status-wadah" data-status></div>
+      </div>
+    </div>
+    <div data-panel="totp-jebakan"></div>
+  </div>
+</main>
+<script>Uji.varian("semua");</script>
+</body>
+</html>

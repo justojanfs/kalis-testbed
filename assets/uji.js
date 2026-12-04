@@ -274,12 +274,60 @@
     return ada;
   }
 
-  globalThis.Uji = { server, berhasil, kepala, panel, statusKolom, laporan, ringkas, hapusHasil, diUtama, el, catatKirim, varian };
+  // ---------- TOTP (RFC 6238) untuk memeriksa kode dari Kalis ----------
+  const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  function base32(teks) {
+    const bersih = teks.toUpperCase().replace(/[\s-]/g, "").replace(/=+$/, "");
+    let bit = 0, nilai = 0;
+    const out = [];
+    for (const c of bersih) {
+      const i = B32.indexOf(c);
+      if (i < 0) throw new Error("base32 tidak valid");
+      nilai = (nilai << 5) | i;
+      bit += 5;
+      if (bit >= 8) {
+        out.push((nilai >>> (bit - 8)) & 255);
+        bit -= 8;
+      }
+    }
+    return new Uint8Array(out);
+  }
+  /** Kode TOTP (SHA1, 6 digit, 30 detik bawaan) pada waktu tertentu. Butuh https atau localhost. */
+  async function kodeTotp(rahasia, waktuMs, opsi) {
+    const { digit = 6, periode = 30, algoritma = "SHA1" } = opsi || {};
+    const kunci = await crypto.subtle.importKey("raw", base32(rahasia), { name: "HMAC", hash: algoritma.replace("SHA", "SHA-") }, false, ["sign"]);
+    const ctr = Math.floor((waktuMs ?? Date.now()) / 1000 / periode);
+    const buf = new ArrayBuffer(8);
+    new DataView(buf).setUint32(4, ctr >>> 0);
+    new DataView(buf).setUint32(0, Math.floor(ctr / 2 ** 32));
+    const h = new Uint8Array(await crypto.subtle.sign("HMAC", kunci, buf));
+    const o = h[h.length - 1] & 15;
+    const bin = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+    return String(bin % 10 ** digit).padStart(digit, "0");
+  }
+  /** Benar bila kode cocok pada jendela waktu sekarang ± jendela langkah (bawaan 1 = toleransi 30 detik seperti server asli). */
+  async function periksaTotp(rahasia, kode, jendela, opsi) {
+    const j = jendela ?? 1;
+    const digit = (opsi && opsi.digit) || 6;
+    const periode = (opsi && opsi.periode) || 30;
+    const bersih = String(kode || "").replace(/\s/g, "");
+    if (!new RegExp("^\\d{" + digit + "}$").test(bersih)) return false;
+    for (let d = -j; d <= j; d++) {
+      if ((await kodeTotp(rahasia, Date.now() + d * periode * 1000, opsi)) === bersih) return true;
+    }
+    return false;
+  }
+  function sisaDetik(periode) {
+    const p = periode || 30;
+    return p - (Math.floor(Date.now() / 1000) % p);
+  }
+  const totp = { kode: kodeTotp, periksa: periksaTotp, sisaDetik };
+
+  globalThis.Uji = { server, berhasil, kepala, panel, statusKolom, laporan, ringkas, hapusHasil, diUtama, el, catatKirim, varian, totp };
 
   document.addEventListener("DOMContentLoaded", () => {
     if (window.top === window) kepala();
-    const p = document.querySelector("[data-panel]");
-    if (p) panel(p.getAttribute("data-panel"), p);
+    for (const p of document.querySelectorAll("[data-panel]")) panel(p.getAttribute("data-panel"), p);
     const s = document.querySelector("[data-status]");
     if (s) statusKolom(s);
   });
